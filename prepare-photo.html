@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prepare Photo — Resort 360 Tour</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --ink: #14110d;
+    --panel: #1b1712;
+    --gold: #c9a063;
+    --line: rgba(255,255,255,0.14);
+    --text: #f4efe7;
+    --text-dim: rgba(244,239,231,0.65);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 32px;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    margin: 0 0 6px;
+  }
+  p.sub {
+    color: var(--text-dim);
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 0 0 24px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--gold); }
+
+  .dropzone {
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .dropzone.drag { border-color: var(--gold); background: rgba(201,160,99,0.08); }
+  .dropzone p { margin: 0; color: var(--text-dim); font-size: 14px; }
+  .dropzone strong { color: var(--gold); }
+  input[type="file"] { display: none; }
+
+  .status {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    min-height: 20px;
+  }
+  .status .ok { color: #8fd19e; }
+  .status .err { color: #e08a8a; }
+
+  .preview {
+    margin-top: 18px;
+    display: none;
+    gap: 12px;
+  }
+  .preview.show { display: flex; }
+  .preview img {
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+  .preview .pano { width: 260px; height: auto; }
+  .preview .thumb { width: 90px; height: 90px; object-fit: cover; }
+
+  .downloads {
+    margin-top: 18px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .downloads.show { display: flex; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+    background: rgba(201,160,99,0.12);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover { background: rgba(201,160,99,0.24); }
+
+  .snippet {
+    margin-top: 18px;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: pre-wrap;
+    word-break: break-all;
+    display: none;
+  }
+  .snippet.show { display: block; }
+
+  .footnote {
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Prepare a 360 Photo</h1>
+  <p class="sub">
+    Drop a raw photo straight from your 360 camera (any case — .JPG, .Jpeg,
+    .PNG — any resolution). This resizes it for the web, fixes the file
+    extension, and makes the matching thumbnail. Everything happens in your
+    browser — nothing is uploaded anywhere.
+  </p>
+
+  <label for="scene-id">Room / scene name</label>
+  <input type="text" id="scene-id" placeholder="e.g. bedroom, hall, pool">
+
+  <div class="dropzone" id="dropzone">
+    <p><strong>Click to choose a photo</strong> or drag it here</p>
+    <input type="file" id="file-input" accept="image/*">
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="preview" id="preview">
+    <img class="pano" id="preview-pano" alt="Panorama preview">
+    <img class="thumb" id="preview-thumb" alt="Thumbnail preview">
+  </div>
+
+  <div class="downloads" id="downloads">
+    <a class="btn" id="download-pano" download>Download images/&lt;name&gt;.jpg</a>
+    <a class="btn" id="download-thumb" download>Download images/thumbs/&lt;name&gt;.jpg</a>
+  </div>
+
+  <div class="snippet" id="snippet"></div>
+
+  <p class="footnote">
+    After downloading, put the first file in your project's <code>images/</code>
+    folder and the second in <code>images/thumbs/</code>. Then paste the code
+    block above into <code>js/scenes.js</code> (or update the matching room's
+    <code>panorama</code> / <code>thumb</code> paths if that room already exists).
+  </p>
+</div>
+
+<script>
+(function () {
+  const MAX_WIDTH = 6000;
+  const THUMB_SIZE = 300;
+  const JPEG_QUALITY = 0.88;
+  const THUMB_QUALITY = 0.85;
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('file-input');
+  const sceneIdInput = document.getElementById('scene-id');
+  const statusEl = document.getElementById('status');
+  const previewEl = document.getElementById('preview');
+  const previewPano = document.getElementById('preview-pano');
+  const previewThumb = document.getElementById('preview-thumb');
+  const downloadsEl = document.getElementById('downloads');
+  const downloadPano = document.getElementById('download-pano');
+  const downloadThumb = document.getElementById('download-thumb');
+  const snippetEl = document.getElementById('snippet');
+
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  ['dragenter', 'dragover'].forEach(evt =>
+    dropzone.addEventListener(evt, e => {
+      e.preventDefault();
+      dropzone.classList.add('drag');
+    })
+  );
+  ['dragleave', 'drop'].forEach(evt =>
+    dropzone.addEventListener(evt, e => {
+      e.preventDefault();
+      dropzone.classList.remove('drag');
+    })
+  );
+  dropzone.addEventListener('drop', e => {
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) handleFile(file);
+  });
+
+  function slugify(name) {
+    return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  function handleFile(file) {
+    if (!file.type.startsWith('image/')) {
+      statusEl.innerHTML = '<span class="err">That file doesn\u2019t look like an image.</span>';
+      return;
+    }
+
+    let sceneId = slugify(sceneIdInput.value);
+    if (!sceneId) {
+      sceneId = slugify(file.name.replace(/\.[^.]+$/, ''));
+      sceneIdInput.value = sceneId;
+    }
+
+    statusEl.textContent = 'Reading photo\u2026';
+    downloadsEl.classList.remove('show');
+    previewEl.classList.remove('show');
+    snippetEl.classList.remove('show');
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = function () {
+      URL.revokeObjectURL(objectUrl);
+
+      const origW = img.naturalWidth;
+      const origH = img.naturalHeight;
+      let w = origW, h = origH;
+
+      if (w > MAX_WIDTH) {
+        h = Math.round(MAX_WIDTH * h / w);
+        w = MAX_WIDTH;
+      }
+
+      // Main panorama canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+      // Square thumbnail, cropped from center
+      const side = Math.min(w, h);
+      const sx = (w - side) / 2;
+      const sy = (h - side) / 2;
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = THUMB_SIZE;
+      thumbCanvas.height = THUMB_SIZE;
+      thumbCanvas.getContext('2d').drawImage(canvas, sx, sy, side, side, 0, 0, THUMB_SIZE, THUMB_SIZE);
+
+      canvas.toBlob(function (panoBlob) {
+        thumbCanvas.toBlob(function (thumbBlob) {
+          const panoUrl = URL.createObjectURL(panoBlob);
+          const thumbUrl = URL.createObjectURL(thumbBlob);
+
+          previewPano.src = panoUrl;
+          previewThumb.src = thumbUrl;
+          previewEl.classList.add('show');
+
+          downloadPano.href = panoUrl;
+          downloadPano.download = sceneId + '.jpg';
+          downloadPano.textContent = 'Download images/' + sceneId + '.jpg  (' + (panoBlob.size / 1024 / 1024).toFixed(1) + ' MB)';
+
+          downloadThumb.href = thumbUrl;
+          downloadThumb.download = sceneId + '.jpg';
+          downloadThumb.textContent = 'Download images/thumbs/' + sceneId + '.jpg';
+
+          downloadsEl.classList.add('show');
+
+          const ratio = (origW / origH).toFixed(2);
+          let note = '';
+          if (Math.abs(origW / origH - 2) > 0.05) {
+            note = '\n// Note: original ratio was ' + ratio + ':1 — a true 360 equirectangular photo should be 2:1.\n// If this looks stretched/warped in the viewer, re-check your camera export.';
+          }
+
+          snippetEl.textContent =
+            sceneId + ': {\n' +
+            '  title: "' + sceneIdInput.value.trim() + '",\n' +
+            '  panorama: "images/' + sceneId + '.jpg",\n' +
+            '  thumb: "images/thumbs/' + sceneId + '.jpg",\n' +
+            '  pitch: 0, yaw: 0, hfov: 110,\n' +
+            '  hotSpots: []\n' +
+            '}' + note;
+          snippetEl.classList.add('show');
+
+          statusEl.innerHTML = '<span class="ok">Done \u2014 resized ' + origW + '\u00d7' + origH +
+            ' \u2192 ' + w + '\u00d7' + h + '. Download the files below.</span>';
+        }, 'image/jpeg', THUMB_QUALITY);
+      }, 'image/jpeg', JPEG_QUALITY);
+    };
+
+    img.onerror = function () {
+      statusEl.innerHTML = '<span class="err">Could not read that image file.</span>';
+    };
+
+    img.src = objectUrl;
+  }
+})();
+</script>
+
+</body>
+</html>
